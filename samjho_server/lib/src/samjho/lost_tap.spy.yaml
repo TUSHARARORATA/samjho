@@ -1,0 +1,11 @@
+### An anonymous "I'm lost" tap, attached to the line being spoken at that moment.
+class: LostTap
+table: lost_tap
+fields:
+  roomId: int
+  seq: int
+  studentId: String
+  at: DateTime
+indexes:
+  lost_tap_room_idx:
+    fields: roomId

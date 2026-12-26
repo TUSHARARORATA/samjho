@@ -1,0 +1,11 @@
+### End-of-class recap of the moments the room got lost, in one language.
+class: Recap
+table: recap
+fields:
+  roomId: int
+  lang: String
+  points: List<RecapPoint>
+indexes:
+  recap_room_lang_idx:
+    fields: roomId, lang
+    unique: true

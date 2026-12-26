@@ -1,0 +1,8 @@
+class: RecapPoint
+fields:
+  seq: int
+  lost: int
+  ### What the teacher said at that moment (in this language).
+  said: String
+  ### A simpler re-explanation.
+  explain: String

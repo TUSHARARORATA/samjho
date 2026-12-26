@@ -1,0 +1,16 @@
+### One spoken line, transcribed and translated into every picked language.
+class: Caption
+table: caption
+fields:
+  roomId: int
+  seq: int
+  at: DateTime
+  source: String
+  sourceLang: String
+  ### Language code -> translated line.
+  translations: Map<String, String>
+  lost: int
+indexes:
+  caption_room_seq_idx:
+    fields: roomId, seq
+    unique: true

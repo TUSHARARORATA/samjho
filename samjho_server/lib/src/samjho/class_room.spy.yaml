@@ -1,0 +1,18 @@
+### One live class. Students join by code and pick their language.
+class: ClassRoom
+table: class_room
+fields:
+  code: String
+  title: String
+  ### Secret held only by the teacher's browser.
+  teacherKey: String
+  ### Language codes students have picked, e.g. [hi, ta, en].
+  languages: List<String>
+  ### live or ended
+  status: String
+  createdAt: DateTime
+  endedAt: DateTime?
+indexes:
+  class_room_code_idx:
+    fields: code
+    unique: true

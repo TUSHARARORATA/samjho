@@ -1,0 +1,12 @@
+### A live change pushed to every screen in a class.
+class: RoomUpdate
+fields:
+  ### caption, lost, languages, status, recap, notice
+  kind: String
+  caption: CaptionView?
+  seq: int?
+  lost: int?
+  lostTotal: int?
+  languages: List<String>?
+  status: String?
+  message: String?

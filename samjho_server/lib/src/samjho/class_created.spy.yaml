@@ -1,0 +1,4 @@
+class: ClassCreated
+fields:
+  code: String
+  teacherKey: String

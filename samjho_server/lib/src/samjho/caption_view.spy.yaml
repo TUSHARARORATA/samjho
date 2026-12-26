@@ -1,0 +1,9 @@
+### A caption as sent to screens.
+class: CaptionView
+fields:
+  seq: int
+  at: DateTime
+  source: String
+  sourceLang: String
+  translations: Map<String, String>
+  lost: int

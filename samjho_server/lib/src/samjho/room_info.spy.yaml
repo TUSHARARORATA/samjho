@@ -1,0 +1,9 @@
+### Everything a screen needs on first load. Never contains the teacher key.
+class: RoomInfo
+fields:
+  code: String
+  title: String
+  status: String
+  languages: List<String>
+  captions: List<CaptionView>
+  lostTotal: int
