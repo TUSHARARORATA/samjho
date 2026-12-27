@@ -1,6 +1,8 @@
 # Samjho: every student hears the class in their own language
 
-**Live app:** _deploying to Serverpod Cloud, link coming_
+**Live app (Serverpod Cloud):** https://baari-queue.serverpod.space/  
+Tap **Watch a 1-minute demo class**, then open the student link (or scan the QR) in a second tab or on your phone and tap "I'm lost". Or start your own class and speak or type in Hindi, English or Hinglish.  
+_(The address says "baari-queue" because Samjho reuses the Cloud project of my earlier CodeStorm entry.)_
 
 *Samjho* means "understand" in Hindi.
 
@@ -44,7 +46,9 @@ End class ──► the 3 most-tapped lines ──► Gemini recap in each langu
 **Design choices**
 - Captions are processed in a per-class queue, so lines always appear in spoken order. If the AI falls behind, the server skips a line and tells the room, rather than drifting minutes late.
 - One AI call per spoken line covers *all* the class's languages, so 40 students cost the same as 1.
-- Several Gemini models are tried in turn (lite first), so one busy model doesn't stop the class.
+- Live captions use Gemini 3.1 Flash-Lite (about 1-2 s a line). Busy or rate-limited replies are retried, then other models are tried, so one busy model doesn't stop the class.
+- A second pass re-translates each line from its text a moment later and updates it in place (cleaner wording). Translations with letters from the wrong script are rejected.
+- The recap is built in the background after class; the teacher can retry it.
 - "I'm lost" is anonymous (a random id in the browser) and rate-limited to one tap per 10 s per student.
 
 ## Run it locally
