@@ -19,6 +19,23 @@ class LessonEndpoint extends Endpoint {
   /// Tests set this to a fake AI.
   static Ai? aiOverride;
   static Ai? _ai;
+
+  /// The second pass that re-translates each line from its text after it
+  /// is shown (cleaner than the audio pass). Tests leave it null, so only the fast path runs there.
+  static Ai? polishOverride;
+  static Ai? _polishAi;
+
+  /// One polish chain per class; skipped when it falls too far behind.
+  static final _polishQueues = <String, Future<void>>{};
+  static final _polishPending = <String, int>{};
+  static const _maxPolishBacklog = 4;
+
+  /// After a rate-limit reply, polishing pauses so live captions keep the
+  /// quota; skipped lines are polished after class.
+  static DateTime _polishPausedUntil = DateTime(2000);
+
+  /// Lines already polished (or being polished), by caption id.
+  static final _polished = <int>{};
   static String? _aiKey;
 
   static final _rng = Random.secure();
@@ -27,7 +44,7 @@ class LessonEndpoint extends Endpoint {
   /// One processing chain per class keeps captions in spoken order.
   static final _queues = <String, Future<void>>{};
   static final _pending = <String, int>{};
-  static const _maxBacklog = 3;
+  static const _maxBacklog = 5;
 
   /// Last "I'm lost" tap per student, to stop button mashing.
   static final _lastTap = <String, DateTime>{};
@@ -53,6 +70,96 @@ class LessonEndpoint extends Endpoint {
       _aiKey = key;
     }
     return _ai!;
+  }
+
+  Ai? _polishAiFor(Session session) {
+    if (aiOverride != null) return polishOverride;
+    final key = session.passwords['geminiApiKey'];
+    if (key == null || key.isEmpty) return null;
+    if (_polishAi == null || _aiKey != key) {
+      _polishAi = GeminiAi(key, models: GeminiAi.polishModels());
+    }
+    return _polishAi;
+  }
+
+  /// Shows the fast caption now; a better translation replaces it in place
+  /// a few seconds later. If the better model is slow or busy, the fast
+  /// version simply stays.
+  void _schedulePolish(
+    Session session,
+    String code,
+    int captionId, {
+    bool force = false,
+  }) {
+    final ai = _polishAiFor(session);
+    if (ai == null || _polished.contains(captionId)) return;
+    final pending = _polishPending[code] ?? 0;
+    // Live, skip lines when far behind; they are caught up after class.
+    if (!force &&
+        (pending >= _maxPolishBacklog ||
+            DateTime.now().isBefore(_polishPausedUntil))) {
+      return;
+    }
+    _polished.add(captionId);
+    _polishPending[code] = pending + 1;
+    final pod = session.serverpod;
+    final prev = _polishQueues[code] ?? Future<void>.value();
+    _polishQueues[code] = prev.then((_) async {
+      try {
+        await _polish(pod, ai, code, captionId);
+      } finally {
+        _polishPending[code] = (_polishPending[code] ?? 1) - 1;
+      }
+    });
+  }
+
+  Future<void> _polish(Serverpod pod, Ai ai, String code, int id) async {
+    final session = await pod.createSession(enableLogging: true);
+    try {
+      final room = await _room(session, code);
+      final langs = room.languages.isEmpty ? ['en'] : room.languages;
+      final before = await Caption.db.findById(session, id);
+      if (before == null) return;
+      // Two tries: a line where some language came back in the wrong
+      // script gets asked again, and the good parts of both are kept.
+      final good = <String, String>{};
+      for (var attempt = 0; attempt < 2; attempt++) {
+        final reply = await ai.generate(
+          textPrompt(langs, before.source),
+          timeout: const Duration(seconds: 30),
+        );
+        final r = parseCaption(reply, langs);
+        if (r != null) good.addAll({...r.translations, ...good});
+        if (langs.every(good.containsKey)) break;
+      }
+      if (good.isEmpty) return;
+      // Read again: students may have tapped "I'm lost" meanwhile.
+      final now = await Caption.db.findById(session, id);
+      if (now == null) return;
+      now.translations = {
+        ...now.translations,
+        ...good,
+        now.sourceLang: now.source,
+      };
+      final saved = await Caption.db.updateRow(
+        session,
+        now,
+        columns: (t) => [t.translations],
+      );
+      await _post(
+        session,
+        code,
+        RoomUpdate(kind: 'caption', caption: view(saved)),
+      );
+    } catch (e) {
+      if ('$e'.contains('429')) {
+        _polishPausedUntil = DateTime.now().add(const Duration(seconds: 60));
+        _polished.remove(id); // try again after class
+      }
+      session.log('Polish skipped: $e', level: LogLevel.info);
+    } finally {
+      await session.close();
+    }
   }
 
   Future<ClassRoom> _room(Session session, String code) async {
@@ -247,8 +354,9 @@ class LessonEndpoint extends Endpoint {
     Session session,
     Ai ai,
     ClassRoom room,
-    Uint8List pcm,
-  ) async {
+    Uint8List pcm, {
+    bool retry = true,
+  }) async {
     try {
       final fresh = await _room(session, room.code);
       final langs = fresh.languages.isEmpty ? ['en'] : fresh.languages;
@@ -259,10 +367,19 @@ class LessonEndpoint extends Endpoint {
         timeout: const Duration(seconds: 20),
       );
       final result = parseCaption(reply, langs);
-      if (result == null) return;
-      await _saveCaption(session, fresh, result);
+      if (result == null) {
+        session.log('Caption empty: $reply', level: LogLevel.info);
+        return;
+      }
+      final saved = await _saveCaption(session, fresh, result);
+      _schedulePolish(session, fresh.code, saved.id!);
     } catch (e) {
       session.log('Caption failed: $e', level: LogLevel.warning);
+      // Demand spikes pass quickly: give the same line one more go.
+      if (retry) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        return _captionAudio(session, ai, room, pcm, retry: false);
+      }
       await _post(
         session,
         room.code,
@@ -301,11 +418,12 @@ class LessonEndpoint extends Endpoint {
       }
       final result =
           parseCaption(reply, langs) ?? CaptionResult(clean, 'en', {});
-      await _saveCaption(
+      final saved = await _saveCaption(
         session,
         fresh,
         CaptionResult(clean, result.sourceLang, result.translations),
       );
+      _schedulePolish(session, fresh.code, saved.id!);
     });
   }
 
@@ -430,9 +548,50 @@ class LessonEndpoint extends Endpoint {
         RoomUpdate(kind: 'status', status: 'ended'),
       );
     }
-    await (_queues[room.code] ?? Future<void>.value());
-    await makeRecap(session, code, teacherKey);
+    _startRecap(session, room.code);
   }
+
+  /// The recap can take a while with the better model, so calls return now
+  /// and screens get a "recap" update when it is ready.
+  void _startRecap(Session session, String code) {
+    final pod = session.serverpod;
+    final before = _recapJobs[code] ?? Future<void>.value();
+    _recapJobs[code] = before.then((_) async {
+      await (_queues[code] ?? Future<void>.value());
+      // The caller's session is closed by now: use one of our own.
+      final s = await pod.createSession(enableLogging: true);
+      try {
+        // Polish the lines skipped while the class was live.
+        final room = await _room(s, code);
+        final lines = await Caption.db.find(
+          s,
+          where: (t) => t.roomId.equals(room.id!),
+        );
+        for (final line in lines) {
+          _schedulePolish(s, code, line.id!, force: true);
+        }
+        await (_polishQueues[code] ?? Future<void>.value());
+        await _makeRecap(s, room);
+      } catch (e) {
+        s.log('Recap failed: $e', level: LogLevel.warning);
+        await _post(
+          s,
+          code,
+          RoomUpdate(
+            kind: 'notice',
+            message: 'Recap is busy. Tap "Try again".',
+          ),
+        );
+      } finally {
+        await s.close();
+      }
+    });
+  }
+
+  /// Finished when the recap started by [endClass] is saved (for tests).
+  static Future<void> recapJob(String code) =>
+      _recapJobs[normalizeCode(code)] ?? Future<void>.value();
+  static final _recapJobs = <String, Future<void>>{};
 
   /// Builds (or rebuilds) the recap. Safe to call again if the AI was busy.
   Future<void> makeRecap(
@@ -441,6 +600,10 @@ class LessonEndpoint extends Endpoint {
     String teacherKey,
   ) async {
     final room = await _teacherRoom(session, code, teacherKey);
+    _startRecap(session, room.code);
+  }
+
+  Future<void> _makeRecap(Session session, ClassRoom room) async {
     final captions = await Caption.db.find(
       session,
       where: (t) => t.roomId.equals(room.id!),
@@ -453,13 +616,38 @@ class LessonEndpoint extends Endpoint {
       byLang = {for (final l in langs) l: <RecapPoint>[]};
     } else {
       final transcript = _transcript(captions);
-      final reply = await _aiFor(session).generate(
-        recapPrompt(langs, transcript, [
-          for (final c in moments) (seq: c.seq, lost: c.lost, said: c.source),
-        ]),
-        timeout: const Duration(seconds: 60),
-      );
-      byLang = parseRecap(reply, langs, moments);
+      final prompt = recapPrompt(langs, transcript, [
+        for (final c in moments) (seq: c.seq, lost: c.lost, said: c.source),
+      ]);
+      // Not live, so the better model is worth the wait. If it is busy or
+      // replies with something unusable, the fast model does it instead.
+      Map<String, List<RecapPoint>>? fromBetter;
+      final better = _polishAiFor(session);
+      if (better != null) {
+        try {
+          final reply = await better.generate(
+            prompt,
+            timeout: const Duration(seconds: 40),
+          );
+          fromBetter = parseRecap(reply, langs, moments);
+          if (fromBetter.values.every((p) => p.isEmpty)) {
+            session.log('Better recap empty: ${reply.length} chars');
+            fromBetter = null;
+          }
+        } catch (e) {
+          session.log('Better recap skipped: $e', level: LogLevel.info);
+        }
+      }
+      byLang =
+          fromBetter ??
+          parseRecap(
+            await _aiFor(session).generate(
+              prompt,
+              timeout: const Duration(seconds: 60),
+            ),
+            langs,
+            moments,
+          );
     }
     await _saveRecap(session, room, byLang);
   }
@@ -520,7 +708,10 @@ class LessonEndpoint extends Endpoint {
   }
 
   Future<void> _replay(
-      Serverpod pod, ClassRoom room, Map<String, dynamic> demo) async {
+    Serverpod pod,
+    ClassRoom room,
+    Map<String, dynamic> demo,
+  ) async {
     final session = await pod.createSession(enableLogging: false);
     try {
       // Give the viewer's screen a moment to connect.
@@ -543,18 +734,27 @@ class LessonEndpoint extends Endpoint {
         final count = taps['${i + 1}'] as int? ?? 0;
         for (var t = 0; t < count; t++) {
           await Future<void>.delayed(const Duration(milliseconds: 350));
-          await lost(session, room.code, 'demo-student-${i}-$t', caption.seq);
+          await lost(session, room.code, 'demo-student-$i-$t', caption.seq);
         }
       }
       await Future<void>.delayed(const Duration(seconds: 3));
       room.status = 'ended';
       room.endedAt = DateTime.now().toUtc();
-      await ClassRoom.db
-          .updateRow(session, room, columns: (t) => [t.status, t.endedAt]);
-      await _post(session, room.code, RoomUpdate(kind: 'status', status: 'ended'));
+      await ClassRoom.db.updateRow(
+        session,
+        room,
+        columns: (t) => [t.status, t.endedAt],
+      );
+      await _post(
+        session,
+        room.code,
+        RoomUpdate(kind: 'status', status: 'ended'),
+      );
       final recap = Map<String, dynamic>.from(demo['recap'] as Map);
-      final captions = await Caption.db
-          .find(session, where: (t) => t.roomId.equals(room.id!));
+      final captions = await Caption.db.find(
+        session,
+        where: (t) => t.roomId.equals(room.id!),
+      );
       final lostBySeq = {for (final c in captions) c.seq: c.lost};
       await _saveRecap(session, room, {
         for (final e in recap.entries)

@@ -375,7 +375,13 @@ class _TeacherScreenState extends State<TeacherScreen> {
         ? Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: RecapView(live: live, lang: 'en'),
+              child: RecapView(
+                live: live,
+                lang: 'en',
+                onRetry: _key == null
+                    ? null
+                    : () => client.lesson.makeRecap(live.code, _key!),
+              ),
             ),
           )
         : const SizedBox.shrink();

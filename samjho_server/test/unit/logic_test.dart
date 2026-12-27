@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:samjho_server/src/generated/protocol.dart';
 import 'package:samjho_server/src/samjho/audio.dart';
 import 'package:samjho_server/src/samjho/lesson_endpoint.dart';
+import 'package:samjho_server/src/samjho/languages.dart';
 import 'package:samjho_server/src/samjho/prompts.dart';
 import 'package:test/test.dart';
 
@@ -109,5 +110,28 @@ void main() {
     expect(out.keys, unorderedEquals(['en', 'hi']));
     expect(out['en']!.single.seq, 2);
     expect(out['en']!.single.lost, 5);
+  });
+
+  test('broken \\u escapes from the model are repaired, not fatal', () {
+    const reply =
+        r'{"lang":"hi","text":"\u092a\u0924","translations":{"ta":"\u0B9நீர்"}}';
+    final r = parseCaption(reply, ['hi', 'ta']);
+    expect(r!.source, 'पत');
+    expect(r.translations['ta'], 'நீர்');
+  });
+
+  test('translations in the wrong script are rejected', () {
+    expect(scriptOk('ta', 'ஒளி வினையில், நீர் பிளவுபட்டு'), isTrue);
+    expect(scriptOk('ta', 'Calvin cycle-யில் glucose உருவாகிறது.'), isTrue);
+    expect(scriptOk('ta', 'கார்பன் டைஒக்சைடு즙 பயன்படுத்தி'), isFalse);
+    expect(scriptOk('mr', 'पाणी ವಿಭಜನೆ ہوتے आणि'), isFalse);
+    expect(scriptOk('bn', 'পাতায় ক্লোরোফিল থাকে।'), isTrue);
+    expect(scriptOk('hi', 'Plants make food'), isFalse);
+    expect(scriptOk('en', 'Plants make food'), isTrue);
+    final r = parseCaption(
+      '{"lang":"en","text":"Water","translations":{"ta":"நீர்","mr":"ಪಾಣಿ"}}',
+      ['ta', 'mr'],
+    );
+    expect(r!.translations.keys, ['ta']);
   });
 }

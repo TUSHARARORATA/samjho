@@ -9,6 +9,17 @@ import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
 
+/// Stands in for the slower, better model.
+class PolishAi implements Ai {
+  @override
+  Future<String> generate(
+    String prompt, {
+    Uint8List? wav,
+    Duration? timeout,
+  }) async =>
+      '{"lang":"en","text":"Light bends.","translations":{"ta":"ஒளி வளைகிறது"}}';
+}
+
 /// Stands in for Gemini: answers by prompt type, counts calls.
 class FakeAi implements Ai {
   int audioCalls = 0;
@@ -92,6 +103,40 @@ void main() {
         },
       );
 
+      test('a better translation replaces the fast one in place', () async {
+        LessonEndpoint.polishOverride = PolishAi();
+        addTearDown(() => LessonEndpoint.polishOverride = null);
+        final c = await endpoints.lesson.createClass(sb, 'Optics');
+        await endpoints.lesson.pickLanguage(sb, c.code, 'ta');
+        final updates = <RoomUpdate>[];
+        final sub = endpoints.lesson.watch(sb, c.code).listen(updates.add);
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await endpoints.lesson.typeLine(
+          sb,
+          c.code,
+          c.teacherKey,
+          'Light bends.',
+        );
+        await endpoints.lesson.lost(sb, c.code, 'student-cccc', 1);
+        // The recap job waits for the polish to finish.
+        await endpoints.lesson.endClass(sb, c.code, c.teacherKey);
+        await LessonEndpoint.recapJob(c.code);
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await sub.cancel();
+
+        final shown = updates
+            .where((u) => u.kind == 'caption')
+            .map((u) => u.caption!)
+            .toList();
+        expect(shown.map((x) => x.seq), [1, 1]);
+        expect(shown.first.translations['ta'], 'தட்டச்சு');
+        expect(shown.last.translations['ta'], 'ஒளி வளைகிறது');
+        final info = await endpoints.lesson.getClass(sb, c.code);
+        expect(info.captions.single.translations['ta'], 'ஒளி வளைகிறது');
+        // The tap made before the polish is not lost.
+        expect(info.captions.single.lost, 1);
+      });
+
       test('silence makes no AI calls', () async {
         final c = await endpoints.lesson.createClass(sb, 'Quiet');
         await LessonEndpoint().teach(
@@ -130,6 +175,7 @@ void main() {
         );
         await endpoints.lesson.lost(sb, c.code, 'student-cccc', 1);
         await endpoints.lesson.endClass(sb, c.code, c.teacherKey);
+        await LessonEndpoint.recapJob(c.code);
 
         final ta = await endpoints.lesson.getRecap(sb, c.code, 'ta');
         expect(ta!.single.explain, 'இலைகள் உணவு');

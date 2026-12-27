@@ -245,10 +245,14 @@ class RecapView extends StatefulWidget {
     required this.live,
     required this.lang,
     this.dark = false,
+    this.onRetry,
   });
   final LiveClass live;
   final String lang;
   final bool dark;
+
+  /// Teacher only: asks the server to build the recap again.
+  final Future<void> Function()? onRetry;
 
   @override
   State<RecapView> createState() => _RecapViewState();
@@ -303,7 +307,28 @@ class _RecapViewState extends State<RecapView> {
     }
     final points = _points;
     if (points == null) {
-      return const Text('The recap is not ready yet.');
+      // Built in the background after class; a "recap" update reloads it.
+      return Row(
+        children: [
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Making the recap of the confusing parts…',
+              style: TextStyle(color: fg),
+            ),
+          ),
+          if (widget.onRetry != null)
+            TextButton(
+              onPressed: () => widget.onRetry!().catchError((_) {}),
+              child: const Text('Try again'),
+            ),
+        ],
+      );
     }
     if (points.isEmpty) {
       return Text(

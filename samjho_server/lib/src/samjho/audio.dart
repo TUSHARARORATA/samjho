@@ -61,7 +61,8 @@ class Chunker {
   final double silenceLevel;
   final BytesBuilder _buf = BytesBuilder(copy: false);
 
-  static const _pauseBytes = bytesPerSecond * 3 ~/ 10; // 300 ms
+  // 500 ms: long enough that a comma inside a sentence does not split it.
+  static const _pauseBytes = bytesPerSecond ~/ 2;
 
   /// Adds samples and returns any finished chunks.
   List<Uint8List> add(Uint8List pcm) {

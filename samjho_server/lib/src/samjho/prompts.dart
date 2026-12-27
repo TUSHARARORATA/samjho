@@ -18,15 +18,21 @@ String captionPrompt(List<String> langs, String previous) =>
 You are the live captioner for a classroom in India. The teacher may speak
 English, Hindi, Hinglish or another Indian language.
 
-1. Transcribe exactly what the teacher says in this audio clip, in the
-   language and script they used (Hindi in Devanagari). Do not add anything.
+1. Transcribe exactly what the teacher says in this audio clip, word for
+   word, in the language and script they used: English in English letters,
+   Hindi in Devanagari, and so on. Teachers switch language from one line to
+   the next, so decide the language from this clip's audio alone. Never
+   write English words in another script, never summarise, never add words.
 2. Translate it into each of these languages: ${_langList(langs)}.
    Keep technical terms (like "photosynthesis") recognisable; write each
    translation in that language's own script.
 
-Previous line, for context only (do not repeat it): "$previous"
+The previous line is given only so you can spell names and terms the same
+way. It may be in a different language. Do not repeat or continue it:
+"$previous"
 
 If the clip has no clear speech, return an empty "text".
+Write every script as plain characters, never as \\u escapes.
 Reply with JSON only:
 {"lang": "<code of the spoken language>", "text": "<transcript>",
  "translations": {"<code>": "<translation>", ...}}
@@ -40,6 +46,7 @@ language's own script.
 
 Line: "$text"
 
+Write every script as plain characters, never as \\u escapes.
 Reply with JSON only:
 {"lang": "<code of the line's language>", "text": "<the line, unchanged>",
  "translations": {"<code>": "<translation>", ...}}
@@ -64,6 +71,7 @@ $transcript
 Moments where students got lost:
 ${moments.map((m) => '- seq ${m.seq} (${m.lost} taps): "${m.said}"').join('\n')}
 
+Write every script as plain characters, never as \\u escapes.
 Reply with JSON only:
 {"<lang code>": [{"seq": <seq>, "said": "<the line, in this language>",
    "explain": "<re-explanation, in this language>"}, ...], ...}
@@ -78,7 +86,17 @@ Map<String, dynamic> parseJsonObject(String reply) {
     throw FormatException('No JSON object in reply');
   }
   s = s.substring(start, end + 1);
-  return jsonDecode(s) as Map<String, dynamic>;
+  try {
+    return jsonDecode(s) as Map<String, dynamic>;
+  } on FormatException {
+    // Models sometimes write Indian scripts as broken \u escapes (too few
+    // hex digits). Drop just the broken ones and try again.
+    final fixed = s.replaceAll(
+      RegExp(r'\\u(?![0-9a-fA-F]{4})[0-9a-fA-F]{0,3}'),
+      '',
+    );
+    return jsonDecode(fixed) as Map<String, dynamic>;
+  }
 }
 
 CaptionResult? parseCaption(String reply, List<String> langs) {
@@ -90,7 +108,9 @@ CaptionResult? parseCaption(String reply, List<String> langs) {
   final raw = (j['translations'] as Map?) ?? const {};
   final translations = <String, String>{
     for (final code in langs)
-      if (raw[code] is String && (raw[code] as String).trim().isNotEmpty)
+      if (raw[code] is String &&
+          (raw[code] as String).trim().isNotEmpty &&
+          scriptOk(code, (raw[code] as String).trim()))
         code: (raw[code] as String).trim(),
   };
   // The spoken language never needs translating.
