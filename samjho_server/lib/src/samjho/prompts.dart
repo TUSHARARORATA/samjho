@@ -62,6 +62,9 @@ You help a teacher in India follow up after class. Students tapped "I'm lost"
 at the moments below. For each moment, write a short, simpler re-explanation
 (2-3 sentences, plain words, one everyday example if it helps) that a student
 could read after class. Use the full transcript for context.
+Every fact and every example must be scientifically correct for the subject
+(a wrong comparison is worse than none). If no everyday example is accurate,
+leave it out.
 
 Write it in each of these languages: ${_langList(langs)}.
 

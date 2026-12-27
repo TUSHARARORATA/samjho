@@ -814,5 +814,16 @@ Map<String, List<RecapPoint>> parseRecap(
     ];
   }
   if (out.isEmpty) throw const FormatException('Recap had no languages');
+  // A point written partly in the wrong script falls back to English.
+  final english = {for (final p in out['en'] ?? <RecapPoint>[]) p.seq: p};
+  for (final lang in out.keys.toList()) {
+    out[lang] = [
+      for (final p in out[lang]!)
+        if (scriptOk(lang, p.explain))
+          p
+        else if (english[p.seq] != null)
+          english[p.seq]!,
+    ];
+  }
   return out;
 }

@@ -134,4 +134,27 @@ void main() {
     );
     expect(r!.translations.keys, ['ta']);
   });
+
+  test('a recap point in the wrong script falls back to English', () {
+    final moments = [
+      Caption(
+        roomId: 1,
+        seq: 4,
+        at: DateTime.now(),
+        source: 'Water is split.',
+        sourceLang: 'en',
+        translations: {},
+        lost: 3,
+      ),
+    ];
+    final r = parseRecap(
+      '{"en":[{"seq":4,"said":"Water is split.","explain":"Plants split water."}],'
+      '"mr":[{"seq":4,"said":"x","explain":"सூர்यप्रकाश"}],'
+      '"hi":[{"seq":4,"said":"x","explain":"पौधे पानी तोड़ते हैं।"}]}',
+      ['en', 'mr', 'hi'],
+      moments,
+    );
+    expect(r['mr']!.single.explain, 'Plants split water.');
+    expect(r['hi']!.single.explain, 'पौधे पानी तोड़ते हैं।');
+  });
 }
