@@ -1,6 +1,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../client.dart';
 import '../main.dart';
 import '../widgets/live_class.dart';
@@ -16,7 +18,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _code = TextEditingController();
-  final _title = TextEditingController();
   bool _busy = false;
 
   void _join() {
@@ -27,18 +28,15 @@ class _HomeScreenState extends State<HomeScreen> {
     ).push(MaterialPageRoute(builder: (_) => StudentScreen(code: code)));
   }
 
-  Future<void> _start({bool demo = false}) async {
-    if (!demo && _title.text.trim().isEmpty) return;
+  Future<void> _start() async {
     setState(() => _busy = true);
     try {
-      final created = demo
-          ? await client.lesson.startDemo()
-          : await client.lesson.createClass(_title.text);
+      final created = await client.lesson.startDemo();
       await LocalStore.saveTeacherKey(created.code, created.teacherKey);
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => TeacherScreen(code: created.code, demo: demo),
+          builder: (_) => TeacherScreen(code: created.code),
         ),
       );
     } catch (e) {
@@ -101,12 +99,39 @@ class _HomeScreenState extends State<HomeScreen> {
               style: t.bodyLarge,
             ),
             const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                border: Border.all(color: brand, width: 1.5),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Browser-only copy: it replays a class recorded with the '
+                    'full app, with captions in 5 languages. There is no '
+                    'microphone and no live AI here, and it syncs between tabs '
+                    'of this browser, not between devices. The full version '
+                    'does all of that on a Serverpod server.',
+                    style: t.bodyMedium,
+                  ),
+                  TextButton(
+                    onPressed: () => launchUrl(
+                      Uri.parse('https://github.com/TUSHARARORATA/samjho'),
+                    ),
+                    child: const Text('Code and full version'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('demo'),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 18),
               ),
-              onPressed: _busy ? null : () => _start(demo: true),
+              onPressed: _busy ? null : _start,
               icon: const Icon(Icons.play_circle),
               label: const Text('Watch a 1-minute demo class'),
             ),
@@ -138,43 +163,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('I\'m teaching', style: t.titleLarge),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Free, no sign-up. Works in the browser on your laptop or phone.',
-                      style: t.bodyMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('classTitle'),
-                      controller: _title,
-                      decoration: const InputDecoration(
-                        labelText: 'Class title (e.g. Class 9 Science: Light)',
-                      ),
-                      onSubmitted: (_) => _start(),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.tonalIcon(
-                      onPressed: _busy ? null : _start,
-                      icon: const Icon(Icons.record_voice_over),
-                      label: const Text('Start a class'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             const SizedBox(height: 20),
             Text(
-              'Built with Flutter and Serverpod. The teacher\'s voice streams to '
-              'the server over a live Serverpod connection; captions and '
-              '"I\'m lost" taps stream back to every screen.',
+              'Built with Flutter and Serverpod for CodeStorm.',
               style: t.bodySmall,
               textAlign: TextAlign.center,
             ),

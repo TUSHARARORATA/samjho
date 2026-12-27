@@ -174,7 +174,8 @@ class _StudentScreenState extends State<StudentScreen> {
           Text('Pick your language', style: t.headlineSmall),
           const SizedBox(height: 4),
           Text(
-            'Captions of what your teacher says appear in this language.',
+            'Captions of what your teacher says appear in this language. '
+            'This recorded class has 5; the full app has 12.',
             style: t.bodyMedium,
           ),
           const SizedBox(height: 16),
@@ -182,7 +183,9 @@ class _StudentScreenState extends State<StudentScreen> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final e in languageNames.entries)
+              for (final e in languageNames.entries.where(
+                (e) => live.languages.contains(e.key),
+              ))
                 SizedBox(
                   width: 150,
                   child: OutlinedButton(

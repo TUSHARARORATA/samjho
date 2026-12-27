@@ -2,18 +2,15 @@ import 'package:samjho_client/samjho_client.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../client.dart';
 import '../main.dart';
 import '../widgets/live_class.dart';
-import '../widgets/mic.dart';
 import '../widgets/timeline.dart';
 
 class TeacherScreen extends StatefulWidget {
-  const TeacherScreen({super.key, required this.code, this.demo = false});
+  const TeacherScreen({super.key, required this.code});
   final String code;
-  final bool demo;
 
   @override
   State<TeacherScreen> createState() => _TeacherScreenState();
@@ -23,11 +20,6 @@ class _TeacherScreenState extends State<TeacherScreen> {
   late final LiveClass live = LiveClass(widget.code);
   String? _key;
   bool _loaded = false;
-  TeacherMic? _mic;
-  bool _micBusy = false;
-  bool _ending = false;
-  final _typed = TextEditingController();
-  bool _sending = false;
 
   @override
   void initState() {
@@ -36,77 +28,14 @@ class _TeacherScreenState extends State<TeacherScreen> {
       (k) => setState(() {
         _key = k;
         _loaded = true;
-        if (k != null) _mic = TeacherMic(live.code, k);
       }),
     );
   }
 
   @override
   void dispose() {
-    _mic?.dispose();
     live.dispose();
     super.dispose();
-  }
-
-  Future<void> _toggleMic() async {
-    final mic = _mic;
-    if (mic == null) return;
-    setState(() => _micBusy = true);
-    try {
-      if (mic.isOn) {
-        await mic.stop();
-      } else {
-        await mic.start(
-          onError: (e) {
-            if (mounted) {
-              showError(context, e);
-              setState(() {});
-            }
-          },
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              e is StateError
-                  ? e.message
-                  : 'Could not start the microphone: $e',
-            ),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _micBusy = false);
-    }
-  }
-
-  Future<void> _send() async {
-    final text = _typed.text.trim();
-    if (text.isEmpty || _key == null) return;
-    setState(() => _sending = true);
-    try {
-      await client.lesson.typeLine(live.code, _key!, text);
-      _typed.clear();
-    } catch (e) {
-      if (mounted) showError(context, e);
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  Future<void> _end() async {
-    if (_key == null) return;
-    setState(() => _ending = true);
-    try {
-      await _mic?.stop();
-      await client.lesson.endClass(live.code, _key!);
-    } catch (e) {
-      if (mounted) showError(context, e);
-    } finally {
-      if (mounted) setState(() => _ending = false);
-    }
   }
 
   @override
@@ -168,79 +97,14 @@ class _TeacherScreenState extends State<TeacherScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.demo)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'DEMO: a recorded real class is replaying. Open the student '
-                  'view (QR or link) on your phone and tap "I\'m lost".',
-                  style: t.bodyMedium!.copyWith(color: Colors.amberAccent),
-                ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'DEMO: a recorded real class is replaying. Open the student '
+                'view in a new tab and tap "I\'m lost".',
+                style: t.bodyMedium!.copyWith(color: Colors.amberAccent),
               ),
-            if (!ended && !widget.demo) ...[
-              StreamBuilder<double>(
-                stream: _mic?.level.stream,
-                builder: (context, snap) {
-                  final on = _mic?.isOn ?? false;
-                  final lvl = on ? (snap.data ?? 0) : 0.0;
-                  return Column(
-                    children: [
-                      FilledButton.icon(
-                        key: const Key('mic'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: on ? lostRed : brand,
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          textStyle: t.titleLarge!.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        onPressed: _micBusy ? null : _toggleMic,
-                        icon: Icon(on ? Icons.stop_circle : Icons.mic),
-                        label: Text(on ? 'Stop' : 'Start speaking'),
-                      ),
-                      const SizedBox(height: 10),
-                      LinearProgressIndicator(
-                        value: lvl,
-                        minHeight: 6,
-                        color: Colors.lightGreenAccent,
-                        backgroundColor: Colors.white12,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        on
-                            ? 'Listening. Each line appears a few seconds after you pause.'
-                            : 'Speak in Hindi, English or Hinglish. Pause between sentences.',
-                        style: t.bodySmall!.copyWith(color: Colors.white70),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _typed,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        hintText: 'Or type a line (noisy room, no mic)',
-                        hintStyle: TextStyle(color: Colors.white54),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white24),
-                        ),
-                      ),
-                      onSubmitted: (_) => _send(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    onPressed: _sending ? null : _send,
-                    icon: const Icon(Icons.send),
-                  ),
-                ],
-              ),
-            ],
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -277,19 +141,6 @@ class _TeacherScreenState extends State<TeacherScreen> {
                   style: t.bodySmall!.copyWith(color: Colors.amberAccent),
                 ),
               ),
-            const SizedBox(height: 12),
-            if (!ended)
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white38),
-                ),
-                onPressed: _ending || widget.demo ? null : _end,
-                icon: const Icon(Icons.flag),
-                label: Text(
-                  _ending ? 'Making the recap…' : 'End class & make recap',
-                ),
-              ),
           ],
         ),
       ),
@@ -301,17 +152,11 @@ class _TeacherScreenState extends State<TeacherScreen> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(6),
-              child: QrImageView(data: joinLink, size: 110),
-            ),
-            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Students scan or enter', style: t.bodyMedium),
+                  Text('Class code', style: t.bodyMedium),
                   SelectableText(
                     live.code,
                     style: t.headlineMedium!.copyWith(
@@ -319,6 +164,16 @@ class _TeacherScreenState extends State<TeacherScreen> {
                       letterSpacing: 4,
                     ),
                   ),
+                  FilledButton.icon(
+                    key: const Key('openStudent'),
+                    onPressed: () => launchUrl(
+                      Uri.parse(joinLink),
+                      webOnlyWindowName: '_blank',
+                    ),
+                    icon: const Icon(Icons.open_in_new),
+                    label: const Text('Open student view in a new tab'),
+                  ),
+                  const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: joinLink));
@@ -361,7 +216,7 @@ class _TeacherScreenState extends State<TeacherScreen> {
             const SizedBox(height: 8),
             if (live.captions.isEmpty)
               Text(
-                widget.demo ? 'Starting…' : 'Nothing yet.',
+                'Starting…',
                 style: t.bodyMedium,
               ),
             for (final c in live.captions.reversed.take(12))
@@ -378,9 +233,6 @@ class _TeacherScreenState extends State<TeacherScreen> {
               child: RecapView(
                 live: live,
                 lang: 'en',
-                onRetry: _key == null
-                    ? null
-                    : () => client.lesson.makeRecap(live.code, _key!),
               ),
             ),
           )

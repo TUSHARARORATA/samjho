@@ -2,14 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'client.dart';
 import 'screens/home_screen.dart';
 import 'screens/student_screen.dart';
 import 'screens/teacher_screen.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeClient();
   runApp(const SamjhoApp());
 }
 

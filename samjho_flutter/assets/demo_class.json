@@ -1,0 +1,189 @@
+{
+  "title": "Demo: Class 9 Science: Photosynthesis",
+  "recordedFrom": "class W9PMU8, 2026-12-27T09:14:46.545144Z",
+  "languages": [
+    "hi",
+    "ta",
+    "bn",
+    "mr",
+    "en"
+  ],
+  "lines": [
+    {
+      "source": "नमस्ते बच्चों, आज हम प्रकाश संश्लेषण यानी फोटोसिंथेसिस पढ़ेंगे।",
+      "sourceLang": "hi",
+      "translations": {
+        "hi": "नमस्ते बच्चों, आज हम प्रकाश संश्लेषण यानी फोटोसिंथेसिस पढ़ेंगे।",
+        "ta": "வணக்கம் குழந்தைகளே, இன்று நாம் ஒளிச்சேர்க்கை அதாவது போட்டோசிந்தசிஸ் பற்றி படிப்போம்.",
+        "bn": "নমস্কার বাচ্চারা, আজ আমরা সালোকসংশ্লেষণ অর্থাৎ ফটোসিন্থেসিস পড়ব।",
+        "mr": "नमस्कार मुलांनो, आज आपण प्रकाशसंश्लेषण म्हणजेच फोटोसिंथेसिस शिकणार आहोत.",
+        "en": "Hello children, today we will study photosynthesis."
+      },
+      "gapMs": 3000
+    },
+    {
+      "source": "Plants make their own food using sunlight, water and carbon dioxide.",
+      "sourceLang": "en",
+      "translations": {
+        "hi": "पौधे सूर्य के प्रकाश, पानी और कार्बन डाइऑक्साइड का उपयोग करके अपना भोजन स्वयं बनाते हैं।",
+        "ta": "தாவரங்கள் சூரிய ஒளி, நீர் மற்றும் கார்பன் டை ஆக்சைடைப் பயன்படுத்தி தங்கள் உணவைத் தாங்களே தயாரித்துக் கொள்கின்றன.",
+        "bn": "উদ্ভিদ সূর্যালোক, জল এবং কার্বন ডাই অক্সাইড ব্যবহার করে নিজেদের খাদ্য নিজেরাই তৈরি করে।",
+        "mr": "वनस्पती सूर्यप्रकाश, पाणी आणि कार्बन डायऑक्साइडचा वापर करून स्वतःचे अन्न स्वतः तयार करतात.",
+        "en": "Plants make their own food using sunlight, water and carbon dioxide."
+      },
+      "gapMs": 5458
+    },
+    {
+      "source": "पत्तियों में क्लोरोफिल होता है, जो सूरज की रोशनी को अब्सॉर्ब करता है।",
+      "sourceLang": "hi",
+      "translations": {
+        "hi": "पत्तियों में क्लोरोफिल होता है, जो सूरज की रोशनी को अब्सॉर्ब करता है।",
+        "ta": "இலைகளில் குளோரோபில் உள்ளது, இது சூரிய ஒளியை உறிஞ்சுகிறது.",
+        "bn": "পাতায় ক্লোরোফিল থাকে, যা সূর্যের আলোকে শোষণ করে।",
+        "mr": "पानांमध्ये क्लोरोफिल असते, जे सूर्यप्रकाश शोषून घेते.",
+        "en": "Leaves contain chlorophyll, which absorbs sunlight."
+      },
+      "gapMs": 5562
+    },
+    {
+      "source": "In the light reaction, water is split and oxygen is released.",
+      "sourceLang": "en",
+      "translations": {
+        "hi": "लाइट रिएक्शन में, पानी विभाजित होता है और ऑक्सीजन रिलीज होती है।",
+        "ta": "லைட் ரியாக்ஷனில், நீர் பிளவுபட்டு ஆக்சிஜன் வெளியேற்றப்படுகிறது.",
+        "bn": "লাইট রিঅ্যাকশনে, জল বিভাজিত হয় এবং অক্সিজেন নির্গত হয়।",
+        "mr": "लाईट रिॲक्शनमध्ये, पाणी विभाजित होते आणि ऑक्सिजन मुक्त होते.",
+        "en": "In the light reaction, water is split and oxygen is released."
+      },
+      "gapMs": 4890
+    },
+    {
+      "source": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+      "sourceLang": "hi",
+      "translations": {
+        "hi": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+        "ta": "பிறகு கெல்வின் சுழற்சியில் கார்பன் டை ஆக்சைடிலிருந்து குளுக்கோஸ் உருவாகிறது.",
+        "bn": "তারপর ক্যালভিন সাইকেলে কার্বন ডাই অক্সাইড থেকে গ্লুকোজ তৈরি হয়।",
+        "mr": "नंतर केल्विन सायकलमध्ये कार्बन डायऑक्साइडपासून ग्लुकोज तयार होते.",
+        "en": "Then, in the Calvin cycle, glucose is formed from carbon dioxide."
+      },
+      "gapMs": 4871
+    },
+    {
+      "source": "So the energy of sunlight is stored as chemical energy in glucose.",
+      "sourceLang": "en",
+      "translations": {
+        "hi": "तो सूर्य के प्रकाश की ऊर्जा ग्लूकोज में रासायनिक ऊर्जा के रूप में संग्रहीत होती है।",
+        "ta": "எனவே சூரிய ஒளியின் ஆற்றல் குளுக்கோஸில் வேதி ஆற்றலாகச் சேமிக்கப்படுகிறது.",
+        "bn": "সুতরাং সূর্যের আলোর শক্তি গ্লুকোজে রাসায়নিক শক্তি হিসেবে জমা থাকে।",
+        "mr": "म्हणून सूर्यप्रकाशाची ऊर्जा ग्लुकोजमध्ये रासायनिक ऊर्जा म्हणून साठवली जाते.",
+        "en": "So the energy of sunlight is stored as chemical energy in glucose."
+      },
+      "gapMs": 5591
+    },
+    {
+      "source": "इसीलिए पौधे हमें ऑक्सीजन और भोजन दोनों देते हैं।",
+      "sourceLang": "hi",
+      "translations": {
+        "hi": "इसीलिए पौधे हमें ऑक्सीजन और भोजन दोनों देते हैं।",
+        "ta": "அதனால்தான் தாவரங்கள் நமக்கு ஆக்சிஜன் மற்றும் உணவு இரண்டையும் வழங்குகின்றன.",
+        "bn": "এই কারণেই গাছপালা আমাদের অক্সিজেন এবং খাদ্য উভয়ই দেয়।",
+        "mr": "म्हणूनच झाडे आपल्याला ऑक्सिजन आणि अन्न दोन्ही देतात.",
+        "en": "That is why plants give us both oxygen and food."
+      },
+      "gapMs": 4361
+    }
+  ],
+  "lost": {
+    "4": 5,
+    "5": 8,
+    "6": 2
+  },
+  "recap": {
+    "hi": [
+      {
+        "seq": 4,
+        "said": "In the light reaction, water is split and oxygen is released.",
+        "explain": "प्रकाश की उपस्थिति में पौधे पानी के अणुओं को तोड़ते हैं, जिससे ऑक्सीजन बाहर निकलती है। यह बिल्कुल वैसे ही है जैसे हम सांस लेते समय ऑक्सीजन छोड़ते हैं।"
+      },
+      {
+        "seq": 5,
+        "said": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+        "explain": "केल्विन साइकिल में पौधे हवा से ली गई कार्बन डाइऑक्साइड का उपयोग करके अपना भोजन यानी ग्लूकोज बनाते हैं। यह रसोई में चीनी बनाने जैसा है।"
+      },
+      {
+        "seq": 6,
+        "said": "So the energy of sunlight is stored as chemical energy in glucose.",
+        "explain": "सूरज की रोशनी की ऊर्जा ग्लूकोज के अंदर सुरक्षित हो जाती है। जैसे बैटरी में बिजली जमा होती है, वैसे ही ग्लूकोज में ऊर्जा जमा होती है।"
+      }
+    ],
+    "ta": [
+      {
+        "seq": 4,
+        "said": "In the light reaction, water is split and oxygen is released.",
+        "explain": "சூரிய ஒளியைப் பயன்படுத்தி செடிகள் நீரை இரண்டாகப் பிரித்து ஆக்சிஜனை வெளியேற்றுகின்றன. இது நாம் சுவாசிக்கும் காற்றை வெளியிடுவது போன்றது."
+      },
+      {
+        "seq": 5,
+        "said": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+        "explain": "கெல்வின் சுழற்சியில், செடிகள் கார்பன் டை ஆக்சைடை எடுத்துக்கொண்டு அதை உணவாகிய குளுக்கோஸாக மாற்றுகின்றன. இது சமையலறையில் சர்க்கரை தயாரிப்பது போன்றது."
+      },
+      {
+        "seq": 6,
+        "said": "So the energy of sunlight is stored as chemical energy in glucose.",
+        "explain": "சூரிய ஒளியின் ஆற்றல் குளுக்கோஸில் வேதி ஆற்றலாகச் சேமிக்கப்படுகிறது. பேட்டரியில் மின்சாரம் சேமிக்கப்படுவது போல, செடிகள் உணவில் ஆற்றலைச் சேமிக்கின்றன."
+      }
+    ],
+    "bn": [
+      {
+        "seq": 4,
+        "said": "In the light reaction, water is split and oxygen is released.",
+        "explain": "আলোর উপস্থিতিতে গাছ জল ভেঙে অক্সিজেন তৈরি করে। এটি অনেকটা আমরা শ্বাস নেওয়ার সময় অক্সিজেন ছাড়ার মতো।"
+      },
+      {
+        "seq": 5,
+        "said": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+        "explain": "কেলভিন চক্রে গাছ বাতাস থেকে কার্বন ডাই অক্সাইড নিয়ে তা থেকে গ্লুকোজ বা খাবার তৈরি করে। এটি রান্নাঘরে চিনি তৈরির মতো একটি প্রক্রিয়া।"
+      },
+      {
+        "seq": 6,
+        "said": "So the energy of sunlight is stored as chemical energy in glucose.",
+        "explain": "সূর্যের আলোর শক্তি গ্লুকোজের মধ্যে রাসায়নিক শক্তি হিসেবে জমা থাকে। ব্যাটারিতে যেমন বিদ্যুৎ জমা থাকে, তেমনি গ্লুকোজে শক্তি জমা থাকে।"
+      }
+    ],
+    "mr": [
+      {
+        "seq": 4,
+        "said": "In the light reaction, water is split and oxygen is released.",
+        "explain": "प्रकाशाच्या मदतीने वनस्पती पाण्याचे रेणू तोडतात आणि ऑक्सिजन बाहेर सोडतात. हे आपण श्वास सोडतो तसे घडते."
+      },
+      {
+        "seq": 5,
+        "said": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+        "explain": "केल्विन सायकलमध्ये वनस्पती हवेतील कार्बन डायऑक्साइड वापरून स्वतःचे अन्न म्हणजेच ग्लुकोज तयार करतात. हे स्वयंपाकघरात साखर बनवण्यासारखे आहे."
+      },
+      {
+        "seq": 6,
+        "said": "So the energy of sunlight is stored as chemical energy in glucose.",
+        "explain": "सूर्யप्रकाशाची ऊर्जा ग्लुकोजमध्ये रासायनिक ऊर्जेच्या स्वरूपात साठवली जाते. बॅटरीमध्ये जशी वीज साठवलेली असते, तशीच ऊर्जा ग्लुकोजमध्ये असते."
+      }
+    ],
+    "en": [
+      {
+        "seq": 4,
+        "said": "In the light reaction, water is split and oxygen is released.",
+        "explain": "In the presence of light, plants break down water molecules to release oxygen. It is similar to how we exhale oxygen when we breathe."
+      },
+      {
+        "seq": 5,
+        "said": "फिर केल्विन साइकिल में कार्बन डाइऑक्साइड से ग्लूकोज बनता है।",
+        "explain": "In the Calvin cycle, plants use carbon dioxide from the air to create glucose, which is their food. Think of it like making sugar in a kitchen."
+      },
+      {
+        "seq": 6,
+        "said": "So the energy of sunlight is stored as chemical energy in glucose.",
+        "explain": "The energy from sunlight gets trapped inside glucose. Just like a battery stores electricity, glucose stores energy for the plant to use later."
+      }
+    ]
+  }
+}

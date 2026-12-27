@@ -30,12 +30,11 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^8.1.0
-  qr_flutter: ^4.1.0
-  record: ^7.2.0
   samjho_client:
     path: ../samjho_client
   serverpod_flutter: 4.2.0
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   # Used for agents to drive the app through the Dart MCP
@@ -70,6 +69,7 @@ flutter:
   # https://flutter.dev/assets-and-images/#from-packages
   assets:
     - assets/config.json
+    - assets/demo_class.json
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
