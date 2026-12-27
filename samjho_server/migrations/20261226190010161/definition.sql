@@ -1,9 +1,12 @@
 BEGIN;
 
+-- Edited by hand: IF NOT EXISTS so this schema can be applied to a database
+-- that already has Serverpod's own tables (shared Cloud project). Same schema.
+
 --
 -- Class Caption as table caption
 --
-CREATE TABLE "caption" (
+CREATE TABLE IF NOT EXISTS "caption" (
     "id" bigserial PRIMARY KEY,
     "roomId" bigint NOT NULL,
     "seq" bigint NOT NULL,
@@ -15,12 +18,12 @@ CREATE TABLE "caption" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "caption_room_seq_idx" ON "caption" USING btree ("roomId", "seq");
+CREATE UNIQUE INDEX IF NOT EXISTS "caption_room_seq_idx" ON "caption" USING btree ("roomId", "seq");
 
 --
 -- Class ClassRoom as table class_room
 --
-CREATE TABLE "class_room" (
+CREATE TABLE IF NOT EXISTS "class_room" (
     "id" bigserial PRIMARY KEY,
     "code" text NOT NULL,
     "title" text NOT NULL,
@@ -32,12 +35,12 @@ CREATE TABLE "class_room" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "class_room_code_idx" ON "class_room" USING btree ("code");
+CREATE UNIQUE INDEX IF NOT EXISTS "class_room_code_idx" ON "class_room" USING btree ("code");
 
 --
 -- Class LostTap as table lost_tap
 --
-CREATE TABLE "lost_tap" (
+CREATE TABLE IF NOT EXISTS "lost_tap" (
     "id" bigserial PRIMARY KEY,
     "roomId" bigint NOT NULL,
     "seq" bigint NOT NULL,
@@ -46,12 +49,12 @@ CREATE TABLE "lost_tap" (
 );
 
 -- Indexes
-CREATE INDEX "lost_tap_room_idx" ON "lost_tap" USING btree ("roomId");
+CREATE INDEX IF NOT EXISTS "lost_tap_room_idx" ON "lost_tap" USING btree ("roomId");
 
 --
 -- Class Recap as table recap
 --
-CREATE TABLE "recap" (
+CREATE TABLE IF NOT EXISTS "recap" (
     "id" bigserial PRIMARY KEY,
     "roomId" bigint NOT NULL,
     "lang" text NOT NULL,
@@ -59,12 +62,12 @@ CREATE TABLE "recap" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "recap_room_lang_idx" ON "recap" USING btree ("roomId", "lang");
+CREATE UNIQUE INDEX IF NOT EXISTS "recap_room_lang_idx" ON "recap" USING btree ("roomId", "lang");
 
 --
 -- Class CloudStorageEntry as table serverpod_cloud_storage
 --
-CREATE TABLE "serverpod_cloud_storage" (
+CREATE TABLE IF NOT EXISTS "serverpod_cloud_storage" (
     "id" bigserial PRIMARY KEY,
     "storageId" text NOT NULL,
     "path" text NOT NULL,
@@ -80,13 +83,13 @@ CREATE TABLE "serverpod_cloud_storage" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_cloud_storage_path_idx" ON "serverpod_cloud_storage" USING btree ("storageId", "path");
-CREATE INDEX "serverpod_cloud_storage_expiration" ON "serverpod_cloud_storage" USING btree ("expiration");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_cloud_storage_path_idx" ON "serverpod_cloud_storage" USING btree ("storageId", "path");
+CREATE INDEX IF NOT EXISTS "serverpod_cloud_storage_expiration" ON "serverpod_cloud_storage" USING btree ("expiration");
 
 --
 -- Class CloudStorageDirectDownloadEntry as table serverpod_cloud_storage_direct_download
 --
-CREATE TABLE "serverpod_cloud_storage_direct_download" (
+CREATE TABLE IF NOT EXISTS "serverpod_cloud_storage_direct_download" (
     "id" bigserial PRIMARY KEY,
     "storageId" text NOT NULL,
     "path" text NOT NULL,
@@ -97,13 +100,13 @@ CREATE TABLE "serverpod_cloud_storage_direct_download" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_cloud_storage_direct_download_auth_key" ON "serverpod_cloud_storage_direct_download" USING btree ("authKey");
-CREATE INDEX "serverpod_cloud_storage_direct_download_expiration" ON "serverpod_cloud_storage_direct_download" USING btree ("expiration");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_cloud_storage_direct_download_auth_key" ON "serverpod_cloud_storage_direct_download" USING btree ("authKey");
+CREATE INDEX IF NOT EXISTS "serverpod_cloud_storage_direct_download_expiration" ON "serverpod_cloud_storage_direct_download" USING btree ("expiration");
 
 --
 -- Class CloudStorageDirectUploadEntry as table serverpod_cloud_storage_direct_upload
 --
-CREATE TABLE "serverpod_cloud_storage_direct_upload" (
+CREATE TABLE IF NOT EXISTS "serverpod_cloud_storage_direct_upload" (
     "id" bigserial PRIMARY KEY,
     "storageId" text NOT NULL,
     "path" text NOT NULL,
@@ -120,12 +123,12 @@ CREATE TABLE "serverpod_cloud_storage_direct_upload" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_cloud_storage_direct_upload_storage_path" ON "serverpod_cloud_storage_direct_upload" USING btree ("storageId", "path");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_cloud_storage_direct_upload_storage_path" ON "serverpod_cloud_storage_direct_upload" USING btree ("storageId", "path");
 
 --
 -- Class FutureCallEntry as table serverpod_future_call
 --
-CREATE TABLE "serverpod_future_call" (
+CREATE TABLE IF NOT EXISTS "serverpod_future_call" (
     "id" bigserial PRIMARY KEY,
     "name" text NOT NULL,
     "time" timestamp without time zone NOT NULL,
@@ -138,26 +141,26 @@ CREATE TABLE "serverpod_future_call" (
 );
 
 -- Indexes
-CREATE INDEX "serverpod_future_call_time_idx" ON "serverpod_future_call" USING btree ("time");
-CREATE INDEX "serverpod_future_call_serverId_idx" ON "serverpod_future_call" USING btree ("serverId");
-CREATE INDEX "serverpod_future_call_identifier_idx" ON "serverpod_future_call" USING btree ("identifier");
+CREATE INDEX IF NOT EXISTS "serverpod_future_call_time_idx" ON "serverpod_future_call" USING btree ("time");
+CREATE INDEX IF NOT EXISTS "serverpod_future_call_serverId_idx" ON "serverpod_future_call" USING btree ("serverId");
+CREATE INDEX IF NOT EXISTS "serverpod_future_call_identifier_idx" ON "serverpod_future_call" USING btree ("identifier");
 
 --
 -- Class FutureCallClaimEntry as table serverpod_future_call_claim
 --
-CREATE TABLE "serverpod_future_call_claim" (
+CREATE TABLE IF NOT EXISTS "serverpod_future_call_claim" (
     "id" bigserial PRIMARY KEY,
     "futureCallId" bigint,
     "lastHeartbeatTime" timestamp without time zone NOT NULL
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "future_call_unique_idx" ON "serverpod_future_call_claim" USING btree ("futureCallId");
+CREATE UNIQUE INDEX IF NOT EXISTS "future_call_unique_idx" ON "serverpod_future_call_claim" USING btree ("futureCallId");
 
 --
 -- Class ServerHealthConnectionInfo as table serverpod_health_connection_info
 --
-CREATE TABLE "serverpod_health_connection_info" (
+CREATE TABLE IF NOT EXISTS "serverpod_health_connection_info" (
     "id" bigserial PRIMARY KEY,
     "serverId" text NOT NULL,
     "timestamp" timestamp without time zone NOT NULL,
@@ -168,12 +171,12 @@ CREATE TABLE "serverpod_health_connection_info" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_health_connection_info_timestamp_idx" ON "serverpod_health_connection_info" USING btree ("timestamp", "serverId", "granularity");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_health_connection_info_timestamp_idx" ON "serverpod_health_connection_info" USING btree ("timestamp", "serverId", "granularity");
 
 --
 -- Class ServerHealthMetric as table serverpod_health_metric
 --
-CREATE TABLE "serverpod_health_metric" (
+CREATE TABLE IF NOT EXISTS "serverpod_health_metric" (
     "id" bigserial PRIMARY KEY,
     "name" text NOT NULL,
     "serverId" text NOT NULL,
@@ -184,12 +187,12 @@ CREATE TABLE "serverpod_health_metric" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_health_metric_timestamp_idx" ON "serverpod_health_metric" USING btree ("timestamp", "serverId", "name", "granularity");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_health_metric_timestamp_idx" ON "serverpod_health_metric" USING btree ("timestamp", "serverId", "name", "granularity");
 
 --
 -- Class LogEntry as table serverpod_log
 --
-CREATE TABLE "serverpod_log" (
+CREATE TABLE IF NOT EXISTS "serverpod_log" (
     "id" bigserial PRIMARY KEY,
     "sessionLogId" bigint NOT NULL,
     "messageId" bigint,
@@ -204,12 +207,12 @@ CREATE TABLE "serverpod_log" (
 );
 
 -- Indexes
-CREATE INDEX "serverpod_log_sessionLogId_idx" ON "serverpod_log" USING btree ("sessionLogId", "order");
+CREATE INDEX IF NOT EXISTS "serverpod_log_sessionLogId_idx" ON "serverpod_log" USING btree ("sessionLogId", "order");
 
 --
 -- Class MessageLogEntry as table serverpod_message_log
 --
-CREATE TABLE "serverpod_message_log" (
+CREATE TABLE IF NOT EXISTS "serverpod_message_log" (
     "id" bigserial PRIMARY KEY,
     "sessionLogId" bigint NOT NULL,
     "serverId" text NOT NULL,
@@ -224,24 +227,24 @@ CREATE TABLE "serverpod_message_log" (
 );
 
 -- Indexes
-CREATE INDEX "serverpod_message_log_sessionLogId_idx" ON "serverpod_message_log" USING btree ("sessionLogId", "order");
+CREATE INDEX IF NOT EXISTS "serverpod_message_log_sessionLogId_idx" ON "serverpod_message_log" USING btree ("sessionLogId", "order");
 
 --
 -- Class MethodInfo as table serverpod_method
 --
-CREATE TABLE "serverpod_method" (
+CREATE TABLE IF NOT EXISTS "serverpod_method" (
     "id" bigserial PRIMARY KEY,
     "endpoint" text NOT NULL,
     "method" text NOT NULL
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_method_endpoint_method_idx" ON "serverpod_method" USING btree ("endpoint", "method");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_method_endpoint_method_idx" ON "serverpod_method" USING btree ("endpoint", "method");
 
 --
 -- Class DatabaseMigrationVersion as table serverpod_migrations
 --
-CREATE TABLE "serverpod_migrations" (
+CREATE TABLE IF NOT EXISTS "serverpod_migrations" (
     "id" bigserial PRIMARY KEY,
     "module" text NOT NULL,
     "version" text NOT NULL,
@@ -249,12 +252,12 @@ CREATE TABLE "serverpod_migrations" (
 );
 
 -- Indexes
-CREATE UNIQUE INDEX "serverpod_migrations_ids" ON "serverpod_migrations" USING btree ("module");
+CREATE UNIQUE INDEX IF NOT EXISTS "serverpod_migrations_ids" ON "serverpod_migrations" USING btree ("module");
 
 --
 -- Class QueryLogEntry as table serverpod_query_log
 --
-CREATE TABLE "serverpod_query_log" (
+CREATE TABLE IF NOT EXISTS "serverpod_query_log" (
     "id" bigserial PRIMARY KEY,
     "serverId" text NOT NULL,
     "sessionLogId" bigint NOT NULL,
@@ -269,12 +272,12 @@ CREATE TABLE "serverpod_query_log" (
 );
 
 -- Indexes
-CREATE INDEX "serverpod_query_log_sessionLogId_idx" ON "serverpod_query_log" USING btree ("sessionLogId", "order");
+CREATE INDEX IF NOT EXISTS "serverpod_query_log_sessionLogId_idx" ON "serverpod_query_log" USING btree ("sessionLogId", "order");
 
 --
 -- Class ReadWriteTestEntry as table serverpod_readwrite_test
 --
-CREATE TABLE "serverpod_readwrite_test" (
+CREATE TABLE IF NOT EXISTS "serverpod_readwrite_test" (
     "id" bigserial PRIMARY KEY,
     "number" bigint NOT NULL
 );
@@ -282,7 +285,7 @@ CREATE TABLE "serverpod_readwrite_test" (
 --
 -- Class RuntimeSettings as table serverpod_runtime_settings
 --
-CREATE TABLE "serverpod_runtime_settings" (
+CREATE TABLE IF NOT EXISTS "serverpod_runtime_settings" (
     "id" bigserial PRIMARY KEY,
     "logSettings" json NOT NULL,
     "logSettingsOverrides" json NOT NULL,
@@ -293,7 +296,7 @@ CREATE TABLE "serverpod_runtime_settings" (
 --
 -- Class SessionLogEntry as table serverpod_session_log
 --
-CREATE TABLE "serverpod_session_log" (
+CREATE TABLE IF NOT EXISTS "serverpod_session_log" (
     "id" bigserial PRIMARY KEY,
     "serverId" text NOT NULL,
     "time" timestamp without time zone NOT NULL,
@@ -312,50 +315,62 @@ CREATE TABLE "serverpod_session_log" (
 );
 
 -- Indexes
-CREATE INDEX "serverpod_session_log_serverid_idx" ON "serverpod_session_log" USING btree ("serverId");
-CREATE INDEX "serverpod_session_log_time_idx" ON "serverpod_session_log" USING btree ("time");
-CREATE INDEX "serverpod_session_log_touched_idx" ON "serverpod_session_log" USING btree ("touched");
-CREATE INDEX "serverpod_session_log_isopen_idx" ON "serverpod_session_log" USING btree ("isOpen");
+CREATE INDEX IF NOT EXISTS "serverpod_session_log_serverid_idx" ON "serverpod_session_log" USING btree ("serverId");
+CREATE INDEX IF NOT EXISTS "serverpod_session_log_time_idx" ON "serverpod_session_log" USING btree ("time");
+CREATE INDEX IF NOT EXISTS "serverpod_session_log_touched_idx" ON "serverpod_session_log" USING btree ("touched");
+CREATE INDEX IF NOT EXISTS "serverpod_session_log_isopen_idx" ON "serverpod_session_log" USING btree ("isOpen");
 
 --
 -- Foreign relations for "serverpod_future_call_claim" table
 --
+DO $$ BEGIN
 ALTER TABLE ONLY "serverpod_future_call_claim"
     ADD CONSTRAINT "serverpod_future_call_claim_fk_0"
     FOREIGN KEY("futureCallId")
     REFERENCES "serverpod_future_call"("id")
     ON DELETE CASCADE
     ON UPDATE NO ACTION;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 --
 -- Foreign relations for "serverpod_log" table
 --
+DO $$ BEGIN
 ALTER TABLE ONLY "serverpod_log"
     ADD CONSTRAINT "serverpod_log_fk_0"
     FOREIGN KEY("sessionLogId")
     REFERENCES "serverpod_session_log"("id")
     ON DELETE CASCADE
     ON UPDATE NO ACTION;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 --
 -- Foreign relations for "serverpod_message_log" table
 --
+DO $$ BEGIN
 ALTER TABLE ONLY "serverpod_message_log"
     ADD CONSTRAINT "serverpod_message_log_fk_0"
     FOREIGN KEY("sessionLogId")
     REFERENCES "serverpod_session_log"("id")
     ON DELETE CASCADE
     ON UPDATE NO ACTION;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 --
 -- Foreign relations for "serverpod_query_log" table
 --
+DO $$ BEGIN
 ALTER TABLE ONLY "serverpod_query_log"
     ADD CONSTRAINT "serverpod_query_log_fk_0"
     FOREIGN KEY("sessionLogId")
     REFERENCES "serverpod_session_log"("id")
     ON DELETE CASCADE
     ON UPDATE NO ACTION;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 
 --
