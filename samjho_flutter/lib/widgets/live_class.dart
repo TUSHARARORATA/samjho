@@ -73,11 +73,35 @@ class LiveClass extends ChangeNotifier {
       error = null;
       _notify();
       _connect();
+      unawaited(_backfill());
     } on SamjhoException catch (e) {
       error = e.message;
       _notify();
     } catch (_) {
       _scheduleRetry(_load);
+    }
+  }
+
+  /// The live stream starts a moment after the first load, so a line said
+  /// in between would never arrive. Load again shortly after subscribing and
+  /// add any lines that are missing (lines already on screen are kept).
+  Future<void> _backfill() async {
+    for (final wait in const [Duration(seconds: 1), Duration(seconds: 4)]) {
+      await Future<void>.delayed(wait);
+      if (_disposed) return;
+      try {
+        final info = await client.lesson.getClass(code);
+        final have = {for (final c in captions) c.seq};
+        final missing = info.captions.where((c) => !have.contains(c.seq));
+        if (missing.isEmpty && info.lostTotal <= lostTotal) continue;
+        captions
+          ..addAll(missing)
+          ..sort((a, b) => a.seq.compareTo(b.seq));
+        if (info.lostTotal > lostTotal) lostTotal = info.lostTotal;
+        _notify();
+      } catch (_) {
+        // The stream's own retry reloads everything if the server is gone.
+      }
     }
   }
 

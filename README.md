@@ -4,6 +4,9 @@
 Tap **Watch a 1-minute demo class**, then open the student link (or scan the QR) in a second tab or on your phone and tap "I'm lost". Or start your own class and speak or type in Hindi, English or Hinglish.  
 _(The address says "baari-queue" because Samjho reuses the Cloud project of my earlier CodeStorm entry.)_
 
+**Demo video:** https://youtu.be/0AyADroGj_Y  
+**Browser-only replay (no server):** https://tushararorata.github.io/samjho/
+
 *Samjho* means "understand" in Hindi.
 
 In many Indian classrooms the teacher speaks Hindi or English while some students think in Tamil, Bengali, Odia or Marathi, and the students who are lost are exactly the ones who don't raise a hand. Samjho fixes both:
