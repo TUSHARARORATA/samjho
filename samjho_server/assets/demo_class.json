@@ -104,7 +104,7 @@
       {
         "seq": 4,
         "said": "In the light reaction, water is split and oxygen is released.",
-        "explain": "प्रकाश की उपस्थिति में पौधे पानी के अणुओं को तोड़ते हैं, जिससे ऑक्सीजन बाहर निकलती है। यह बिल्कुल वैसे ही है जैसे हम सांस लेते समय ऑक्सीजन छोड़ते हैं।"
+        "explain": "प्रकाश की उपस्थिति में पौधे पानी के अणुओं को तोड़ते हैं, जिससे ऑक्सीजन बाहर निकलती है। यही ऑक्सीजन हम सांस में लेते हैं।"
       },
       {
         "seq": 5,
@@ -121,7 +121,7 @@
       {
         "seq": 4,
         "said": "In the light reaction, water is split and oxygen is released.",
-        "explain": "சூரிய ஒளியைப் பயன்படுத்தி செடிகள் நீரை இரண்டாகப் பிரித்து ஆக்சிஜனை வெளியேற்றுகின்றன. இது நாம் சுவாசிக்கும் காற்றை வெளியிடுவது போன்றது."
+        "explain": "சூரிய ஒளியைப் பயன்படுத்தி செடிகள் நீரை இரண்டாகப் பிரித்து ஆக்சிஜனை வெளியேற்றுகின்றன. இந்த ஆக்சிஜனைத்தான் நாம் சுவாசிக்கிறோம்."
       },
       {
         "seq": 5,
@@ -138,7 +138,7 @@
       {
         "seq": 4,
         "said": "In the light reaction, water is split and oxygen is released.",
-        "explain": "আলোর উপস্থিতিতে গাছ জল ভেঙে অক্সিজেন তৈরি করে। এটি অনেকটা আমরা শ্বাস নেওয়ার সময় অক্সিজেন ছাড়ার মতো।"
+        "explain": "আলোর উপস্থিতিতে গাছ জল ভেঙে অক্সিজেন তৈরি করে। এই অক্সিজেনই আমরা শ্বাসের সাথে গ্রহণ করি।"
       },
       {
         "seq": 5,
@@ -155,7 +155,7 @@
       {
         "seq": 4,
         "said": "In the light reaction, water is split and oxygen is released.",
-        "explain": "प्रकाशाच्या मदतीने वनस्पती पाण्याचे रेणू तोडतात आणि ऑक्सिजन बाहेर सोडतात. हे आपण श्वास सोडतो तसे घडते."
+        "explain": "प्रकाशाच्या मदतीने वनस्पती पाण्याचे रेणू तोडतात आणि ऑक्सिजन बाहेर सोडतात. हाच ऑक्सिजन आपण श्वासाद्वारे घेतो."
       },
       {
         "seq": 5,
@@ -165,14 +165,14 @@
       {
         "seq": 6,
         "said": "So the energy of sunlight is stored as chemical energy in glucose.",
-        "explain": "सूर्யप्रकाशाची ऊर्जा ग्लुकोजमध्ये रासायनिक ऊर्जेच्या स्वरूपात साठवली जाते. बॅटरीमध्ये जशी वीज साठवलेली असते, तशीच ऊर्जा ग्लुकोजमध्ये असते."
+        "explain": "सूर्यप्रकाशाची ऊर्जा ग्लुकोजमध्ये रासायनिक ऊर्जेच्या स्वरूपात साठवली जाते. बॅटरीमध्ये जशी वीज साठवलेली असते, तशीच ऊर्जा ग्लुकोजमध्ये असते."
       }
     ],
     "en": [
       {
         "seq": 4,
         "said": "In the light reaction, water is split and oxygen is released.",
-        "explain": "In the presence of light, plants break down water molecules to release oxygen. It is similar to how we exhale oxygen when we breathe."
+        "explain": "In the presence of light, plants break down water molecules to release oxygen. This is the oxygen we breathe in."
       },
       {
         "seq": 5,
