@@ -53,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       body: PageBody(
+        centered: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

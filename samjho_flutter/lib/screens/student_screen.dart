@@ -142,14 +142,22 @@ class _StudentScreenState extends State<StudentScreen> {
               listenable: live,
               builder: (context, _) => live.status == 'ended'
                   ? const SizedBox.shrink()
-                  : FloatingActionButton.extended(
-                      key: const Key('lost'),
-                      backgroundColor: _cooldown > 0 ? Colors.grey : lostRed,
-                      foregroundColor: Colors.white,
-                      onPressed: _cooldown > 0 ? null : _lost,
-                      icon: const Text('😕', style: TextStyle(fontSize: 22)),
-                      label: Text(
-                        _cooldown > 0 ? 'Sent · $_cooldown' : "I'm lost",
+                  : SizedBox(
+                      width: 260,
+                      height: 64,
+                      child: FloatingActionButton.extended(
+                        key: const Key('lost'),
+                        backgroundColor: _cooldown > 0 ? Colors.grey : lostRed,
+                        foregroundColor: Colors.white,
+                        onPressed: _cooldown > 0 ? null : _lost,
+                        icon: const Text('😕', style: TextStyle(fontSize: 28)),
+                        label: Text(
+                          _cooldown > 0 ? 'Sent · $_cooldown' : "I'm lost",
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ),
             ),

@@ -220,13 +220,23 @@ class LiveDot extends StatelessWidget {
 }
 
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.child, this.maxWidth = 640});
+  const PageBody({
+    super.key,
+    required this.child,
+    this.maxWidth = 640,
+    this.centered = false,
+  });
   final Widget child;
   final double maxWidth;
 
+  /// Center vertically (home page). Live screens start at the top so new
+  /// content doesn't shift the layout.
+  final bool centered;
+
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Center(
+    child: Align(
+      alignment: centered ? Alignment.center : Alignment.topCenter,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: ConstrainedBox(
